@@ -1,28 +1,120 @@
-# Приклади запитів — Заняття 1/1
+# Приклади запитів — Заняття 2/3
 
-Бек має бути запущений: `./mvnw spring-boot:run` (порт 8080).
+БД: `docker compose up -d` (PostgreSQL на порту 5433).
+Бек: `./mvnw spring-boot:run` (порт 8081). Схему і 25 стартових фільмів створює Liquibase.
 
-## 1. Список фільмів (картки)
+## 1. Пагінація — сторінка 0
 
 ```bash
-curl http://localhost:8080/api/movies
+curl "http://localhost:8081/api/movies/page?page=0&size=5"
 ```
 
-Очікувана відповідь (скорочено):
+```json
+{
+  "content": [
+    { "id": 1, "title": "Тіні забутих предків", "director": "Сергій Параджанов", "price": 150.00, "posterUrl": "/posters/tini-zabutykh-predkiv.jpg" },
+    { "id": 2, "title": "Земля", "director": "Олександр Довженко", "price": 120.00, "posterUrl": "/posters/zemlia.jpg" },
+    { "id": 3, "title": "Інтерстеллар", "director": "Крістофер Нолан", "price": 199.00, "posterUrl": "/posters/interstellar.jpg" },
+    { "id": 4, "title": "Матриця", "director": "Лана і Лілі Вачовські", "price": 179.00, "posterUrl": "/posters/matrix.jpg" },
+    { "id": 5, "title": "Хоробре серце", "director": "Мел Гібсон", "price": 169.00, "posterUrl": "/posters/braveheart.jpg" }
+  ],
+  "page": 0,
+  "size": 5,
+  "totalElements": 25,
+  "totalPages": 5
+}
+```
+
+## 2. Пагінація — сторінка 1
+
+```bash
+curl "http://localhost:8081/api/movies/page?page=1&size=5"
+```
+
+```json
+{
+  "content": [
+    { "id": 6, "title": "Фільм 1", "director": null, "price": 120.00, "posterUrl": null },
+    { "id": 7, "title": "Фільм 2", "director": null, "price": 140.00, "posterUrl": null },
+    { "id": 8, "title": "Фільм 3", "director": null, "price": 160.00, "posterUrl": null },
+    { "id": 9, "title": "Фільм 4", "director": null, "price": 180.00, "posterUrl": null },
+    { "id": 10, "title": "Фільм 5", "director": null, "price": 200.00, "posterUrl": null }
+  ],
+  "page": 1,
+  "size": 5,
+  "totalElements": 25,
+  "totalPages": 5
+}
+```
+
+## 3. Сортування за ціною (спадання)
+
+```bash
+curl "http://localhost:8081/api/movies/page?page=0&size=3&sort=price,desc"
+```
+
+```json
+{
+  "content": [
+    { "id": 25, "title": "Фільм 20", "director": null, "price": 500.00, "posterUrl": null },
+    { "id": 24, "title": "Фільм 19", "director": null, "price": 480.00, "posterUrl": null },
+    { "id": 23, "title": "Фільм 18", "director": null, "price": 460.00, "posterUrl": null }
+  ],
+  "page": 0,
+  "size": 3,
+  "totalElements": 25,
+  "totalPages": 9
+}
+```
+
+## 4. Фільтр за жанром + пагінація
+
+```bash
+curl -G "http://localhost:8081/api/movies/page" --data-urlencode "genre=Історичний" -d size=3
+```
+
+```json
+{
+  "content": [
+    { "id": 5, "title": "Хоробре серце", "director": "Мел Гібсон", "price": 169.00, "posterUrl": "/posters/braveheart.jpg" },
+    { "id": 8, "title": "Фільм 3", "director": null, "price": 160.00, "posterUrl": null },
+    { "id": 11, "title": "Фільм 6", "director": null, "price": 220.00, "posterUrl": null }
+  ],
+  "page": 0,
+  "size": 3,
+  "totalElements": 7,
+  "totalPages": 3
+}
+```
+
+## 5. VIEW `movies_discounted` (фільми дешевші за 150)
+
+```bash
+curl http://localhost:8081/api/movies/discounted
+```
+
 ```json
 [
-  { "id": 1, "title": "Тіні забутих предків", "director": "Сергій Параджанов", "price": 150.00, "posterUrl": "/posters/tini-zabutykh-predkiv.jpg" },
-  { "id": 2, "title": "Земля", "director": "Олександр Довженко", "price": 120.00, "posterUrl": "/posters/zemlia.jpg" }
+  { "id": 2, "title": "Земля", "director": "Олександр Довженко", "price": 120.00, "posterUrl": "/posters/zemlia.jpg" },
+  { "id": 6, "title": "Фільм 1", "director": null, "price": 120.00, "posterUrl": null },
+  { "id": 7, "title": "Фільм 2", "director": null, "price": 140.00, "posterUrl": null }
 ]
 ```
 
-## 2. Один фільм з деталями
+## 6. Збережена функція `count_movies_by_genre`
 
 ```bash
-curl http://localhost:8080/api/movies/1
+curl -G "http://localhost:8081/api/movies/count" --data-urlencode "genre=Драма"
 ```
 
-Очікувана відповідь:
+Відповідь: `9`
+
+## 7. Один фільм
+
+```bash
+curl http://localhost:8081/api/movies/1
+```
+
 ```json
 {
   "id": 1,
@@ -36,10 +128,41 @@ curl http://localhost:8080/api/movies/1
 }
 ```
 
-## 3. Фільм, якого немає → 404
+## 8. Створити фільм → 201
 
 ```bash
-curl -i http://localhost:8080/api/movies/999
+curl -X POST http://localhost:8081/api/movies -H "Content-Type: application/json" \
+  -d '{"title":"Новий фільм","director":"Режисер","price":210.00,"year":2024,"genre":"Драма"}'
 ```
 
-Очікувано: перший рядок `HTTP/1.1 404`.
+```json
+{ "id": 26, "title": "Новий фільм", "director": "Режисер", "price": 210.00, "year": 2024, "posterUrl": null, "description": null, "genre": "Драма" }
+```
+
+## 9. Оновити фільм → 200
+
+```bash
+curl -X PUT http://localhost:8081/api/movies/26 -H "Content-Type: application/json" \
+  -d '{"title":"Оновлений фільм","director":"Режисер","price":230.00,"year":2024,"genre":"Фантастика"}'
+```
+
+```json
+{ "id": 26, "title": "Оновлений фільм", "director": "Режисер", "price": 230.00, "year": 2024, "posterUrl": null, "description": null, "genre": "Фантастика" }
+```
+
+## 10. Видалити фільм → 204
+
+```bash
+curl -i -X DELETE http://localhost:8081/api/movies/26
+```
+
+Очікувано: `HTTP/1.1 204`.
+
+## 11. Помилки
+
+```bash
+curl -i http://localhost:8081/api/movies/999
+curl -i -X POST http://localhost:8081/api/movies -H "Content-Type: application/json" -d '{"title":"","price":-1}'
+```
+
+Очікувано: `HTTP/1.1 404` і `HTTP/1.1 400`.

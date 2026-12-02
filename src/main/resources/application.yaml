@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: moviestore
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/moviestore}
+    username: ${SPRING_DATASOURCE_USERNAME:moviestore}
+    password: ${SPRING_DATASOURCE_PASSWORD:moviestore}
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+server:
+  port: 8081

@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-discounted-view
+      author: moviestore
+      changes:
+        - createView:
+            viewName: movies_discounted
+            replaceIfExists: true
+            selectQuery: "SELECT * FROM movies WHERE price < 150"
+
+  - changeSet:
+      id: 003-create-count-function
+      author: moviestore
+      changes:
+        - createProcedure:
+            dbms: postgresql
+            procedureName: count_movies_by_genre
+            procedureBody: |
+              CREATE OR REPLACE FUNCTION count_movies_by_genre(g text)
+              RETURNS bigint
+              LANGUAGE sql
+              AS $$
+                SELECT count(*) FROM movies WHERE lower(genre) = lower(g);
+              $$;
