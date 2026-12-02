@@ -11,12 +11,14 @@ public class Movie {
     private String posterUrl;
     private String description;
     private String genre;
+    private Double rating;
 
     public Movie() {
     }
 
     public Movie(Long id, String title, String director, BigDecimal price,
-                 Integer year, String posterUrl, String description, String genre) {
+                 Integer year, String posterUrl, String description, String genre,
+                 Double rating) {
         this.id = id;
         this.title = title;
         this.director = director;
@@ -25,6 +27,7 @@ public class Movie {
         this.posterUrl = posterUrl;
         this.description = description;
         this.genre = genre;
+        this.rating = rating;
     }
 
     public Long getId() {
@@ -89,5 +92,13 @@ public class Movie {
 
     public void setGenre(String genre) {
         this.genre = genre;
+    }
+
+    public Double getRating() {
+        return rating;
+    }
+
+    public void setRating(Double rating) {
+        this.rating = rating;
     }
 }

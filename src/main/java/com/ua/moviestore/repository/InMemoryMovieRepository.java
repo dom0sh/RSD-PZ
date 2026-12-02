@@ -22,6 +22,13 @@ public class InMemoryMovieRepository implements MovieRepository {
     }
 
     @Override
+    public List<Movie> findByMinRating(Double minRating) {
+        return storage.values().stream()
+                .filter(m -> m.getRating() != null && m.getRating() >= minRating)
+                .toList();
+    }
+
+    @Override
     public Optional<Movie> findById(Long id) {
         return Optional.ofNullable(storage.get(id));
     }
@@ -33,5 +40,10 @@ public class InMemoryMovieRepository implements MovieRepository {
         }
         storage.put(movie.getId(), movie);
         return movie;
+    }
+
+    @Override
+    public boolean deleteById(Long id) {
+        return storage.remove(id) != null;
     }
 }
