@@ -16,5 +16,19 @@ services:
       timeout: 3s
       retries: 10
 
+  mongo:
+    image: mongo:7
+    container_name: moviestore-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - moviestore-mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   moviestore-pgdata:
+  moviestore-mongodata:

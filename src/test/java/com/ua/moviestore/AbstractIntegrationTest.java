@@ -2,14 +2,17 @@ package com.ua.moviestore;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 public abstract class AbstractIntegrationTest {
 
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+    static final MongoDBContainer MONGO = new MongoDBContainer("mongo:7");
 
     static {
         POSTGRES.start();
+        MONGO.start();
     }
 
     @DynamicPropertySource
@@ -17,5 +20,6 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.data.mongodb.uri", () -> MONGO.getReplicaSetUrl("moviestore"));
     }
 }

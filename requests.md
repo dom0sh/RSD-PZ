@@ -1,6 +1,7 @@
-# Приклади запитів — Заняття 2/3 і 2/5
+# Приклади запитів — Заняття 2/3, 2/5 і 2/6
 
 БД: `docker compose up -d` (PostgreSQL на порту 5433).
+БД: `docker compose up -d` піднімає також MongoDB (порт 27017).
 Бек: `./mvnw spring-boot:run` (порт 8081). Схему і 25 стартових фільмів створює Liquibase.
 
 ## 1. Пагінація — сторінка 0
@@ -217,3 +218,96 @@ curl -i -X POST http://localhost:8081/api/movies -H "Content-Type: application/j
 ```
 
 Очікувано: `HTTP/1.1 404` і `HTTP/1.1 400`.
+
+---
+
+# Відгуки до фільмів у MongoDB (заняття 2/6)
+
+## 13. Додати відгук → 201
+
+```bash
+curl -X POST http://localhost:8081/api/movies/3/reviews -H "Content-Type: application/json" \
+  -d '{"author":"Олена","text":"Неймовірна музика Ганса Ціммера","score":10,"spoiler":false}'
+curl -X POST http://localhost:8081/api/movies/3/reviews -H "Content-Type: application/json" \
+  -d '{"author":"Іван","text":"Фінал у тесеракті вразив","score":9,"spoiler":true}'
+```
+
+```json
+{ "id": "6b1859a99907a225bb79b2f8", "movieId": 3, "author": "Іван", "text": "Фінал у тесеракті вразив", "score": 9, "spoiler": true, "createdAt": "2026-12-08T19:25:29.668033047Z", "replies": [] }
+```
+
+## 14. Перелік відгуків фільму (найновіші спершу)
+
+```bash
+curl http://localhost:8081/api/movies/3/reviews
+```
+
+```json
+[
+  { "id": "6b1859a99907a225bb79b2f8", "movieId": 3, "author": "Іван", "text": "Фінал у тесеракті вразив", "score": 9, "spoiler": true, "createdAt": "2026-12-08T19:25:29.668Z", "replies": [] },
+  { "id": "6b1859a89907a225bb79b2f7", "movieId": 3, "author": "Олена", "text": "Неймовірна музика Ганса Ціммера", "score": 10, "spoiler": false, "createdAt": "2026-12-08T19:25:28.551Z", "replies": [] }
+]
+```
+
+## 15. Відповідь на відгук (вкладений документ) → 201
+
+```bash
+curl -X POST http://localhost:8081/api/reviews/6b1859a99907a225bb79b2f8/replies -H "Content-Type: application/json" \
+  -d '{"author":"Петро","text":"Так, це найкраща сцена"}'
+```
+
+```json
+{
+  "id": "6b1859a99907a225bb79b2f8", "movieId": 3, "author": "Іван", "text": "Фінал у тесеракті вразив",
+  "score": 9, "spoiler": true, "createdAt": "2026-12-08T19:25:29.668Z",
+  "replies": [ { "author": "Петро", "text": "Так, це найкраща сцена", "createdAt": "2026-12-08T19:25:29.755793653Z" } ]
+}
+```
+
+## 16. Пошук за вкладеним полем (відгуки з відповіддю автора)
+
+```bash
+curl -G http://localhost:8081/api/reviews --data-urlencode "replyAuthor=Петро"
+```
+
+```json
+[
+  { "id": "6b1859a99907a225bb79b2f8", "movieId": 3, "author": "Іван", "text": "Фінал у тесеракті вразив", "score": 9, "spoiler": true, "createdAt": "2026-12-08T19:25:29.668Z",
+    "replies": [ { "author": "Петро", "text": "Так, це найкраща сцена", "createdAt": "2026-12-08T19:25:29.755Z" } ] }
+]
+```
+
+## 17. Відгук до неіснуючого фільму → 404
+
+```bash
+curl -i -X POST http://localhost:8081/api/movies/999/reviews -H "Content-Type: application/json" \
+  -d '{"author":"Олена","text":"Текст","score":7}'
+```
+
+```json
+{ "status": 404, "error": "Not Found", "message": "Фільм з id=999 не знайдено", "details": [] }
+```
+
+## 18. Порожній текст / оцінка поза 1–10 → 400
+
+```bash
+curl -i -X POST http://localhost:8081/api/movies/3/reviews -H "Content-Type: application/json" \
+  -d '{"author":"Олена","text":"","score":11}'
+```
+
+```json
+{ "status": 400, "error": "Bad Request", "message": "Помилка валідації вхідних даних", "details": ["score: має бути менше або рівне 10", "text: не може бути пустим"] }
+```
+
+## 19. Видалити відгук → 204 / 404
+
+```bash
+curl -i -X DELETE http://localhost:8081/api/reviews/6b1859a99907a225bb79b2f8
+```
+
+Перший раз `HTTP/1.1 204`, повторно:
+
+```json
+{ "status": 404, "error": "Not Found", "message": "Відгук з id=6b1859a99907a225bb79b2f8 не знайдено", "details": [] }
+```
+

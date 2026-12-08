@@ -44,6 +44,11 @@ public class InMemoryMovieRepository implements MovieRepository {
     }
 
     @Override
+    public boolean existsById(Long id) {
+        return storage.containsKey(id);
+    }
+
+    @Override
     public Movie save(Movie movie) {
         if (movie.getId() == null) {
             movie.setId(sequence.incrementAndGet());

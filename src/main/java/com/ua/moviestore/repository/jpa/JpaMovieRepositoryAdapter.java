@@ -47,6 +47,11 @@ public class JpaMovieRepositoryAdapter implements MovieRepository {
     }
 
     @Override
+    public boolean existsById(Long id) {
+        return jpa.existsById(id);
+    }
+
+    @Override
     public Movie save(Movie movie) {
         Director director = movie.getDirector();
         if (director != null && director.getId() == null) {

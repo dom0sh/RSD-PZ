@@ -16,6 +16,8 @@ public interface MovieRepository {
 
     Optional<Movie> findById(Long id);
 
+    boolean existsById(Long id);
+
     Movie save(Movie movie);
 
     boolean deleteById(Long id);
