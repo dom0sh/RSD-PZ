@@ -1,5 +1,6 @@
 package com.ua.moviestore.repository.jpa;
 
+import com.ua.moviestore.domain.Director;
 import com.ua.moviestore.domain.Movie;
 import com.ua.moviestore.repository.MovieRepository;
 import org.springframework.context.annotation.Primary;
@@ -15,9 +16,11 @@ import java.util.Optional;
 public class JpaMovieRepositoryAdapter implements MovieRepository {
 
     private final MovieJpaRepository jpa;
+    private final DirectorJpaRepository directors;
 
-    public JpaMovieRepositoryAdapter(MovieJpaRepository jpa) {
+    public JpaMovieRepositoryAdapter(MovieJpaRepository jpa, DirectorJpaRepository directors) {
         this.jpa = jpa;
+        this.directors = directors;
     }
 
     @Override
@@ -34,12 +37,22 @@ public class JpaMovieRepositoryAdapter implements MovieRepository {
     }
 
     @Override
+    public List<Movie> searchFullText(String q) {
+        return jpa.searchFullText(q);
+    }
+
+    @Override
     public Optional<Movie> findById(Long id) {
         return jpa.findById(id);
     }
 
     @Override
     public Movie save(Movie movie) {
+        Director director = movie.getDirector();
+        if (director != null && director.getId() == null) {
+            movie.setDirector(directors.findByName(director.getName())
+                    .orElseGet(() -> directors.save(director)));
+        }
         return jpa.save(movie);
     }
 

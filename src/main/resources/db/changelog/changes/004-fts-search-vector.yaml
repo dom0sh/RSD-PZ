@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-fts-search-vector
+      author: moviestore
+      changes:
+        - sql: { sql: "ALTER TABLE movies ADD COLUMN search_vector tsvector" }
+
+        - sql:
+            sql: >-
+              UPDATE movies
+              SET search_vector = to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(description, ''))
+
+        - sql:
+            sql: "CREATE INDEX idx_movies_search_vector ON movies USING GIN (search_vector)"
+
+        - sql:
+            splitStatements: false
+            sql: >-
+              CREATE OR REPLACE FUNCTION movies_search_vector_update() RETURNS trigger AS $$
+              BEGIN
+                NEW.search_vector :=
+                  to_tsvector('simple', coalesce(NEW.title, '') || ' ' || coalesce(NEW.description, ''));
+                RETURN NEW;
+              END;
+              $$ LANGUAGE plpgsql;
+
+        - sql:
+            sql: >-
+              CREATE TRIGGER trg_movies_search_vector
+              BEFORE INSERT OR UPDATE OF title, description ON movies
+              FOR EACH ROW EXECUTE FUNCTION movies_search_vector_update()

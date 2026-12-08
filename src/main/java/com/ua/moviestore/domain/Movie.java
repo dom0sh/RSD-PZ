@@ -4,7 +4,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
@@ -19,7 +22,9 @@ public class Movie {
     @Column(nullable = false)
     private String title;
 
-    private String director;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "director_id")
+    private Director director;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
@@ -38,7 +43,7 @@ public class Movie {
     public Movie() {
     }
 
-    public Movie(Long id, String title, String director, BigDecimal price,
+    public Movie(Long id, String title, Director director, BigDecimal price,
                  Integer year, String posterUrl, String description, String genre) {
         this.id = id;
         this.title = title;
@@ -66,11 +71,11 @@ public class Movie {
         this.title = title;
     }
 
-    public String getDirector() {
+    public Director getDirector() {
         return director;
     }
 
-    public void setDirector(String director) {
+    public void setDirector(Director director) {
         this.director = director;
     }
 

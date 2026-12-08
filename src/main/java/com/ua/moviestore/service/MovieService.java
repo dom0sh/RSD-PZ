@@ -13,6 +13,8 @@ public interface MovieService {
 
     PageDto<MovieCardDto> findPage(String genre, Pageable pageable);
 
+    List<MovieCardDto> search(String q);
+
     MovieDetailDto findById(Long id);
 
     MovieDetailDto create(MovieRequest request);

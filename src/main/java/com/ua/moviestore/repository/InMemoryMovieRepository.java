@@ -64,6 +64,11 @@ public class InMemoryMovieRepository implements MovieRepository {
     }
 
     @Override
+    public List<Movie> searchFullText(String q) {
+        throw new UnsupportedOperationException("повнотекстовий пошук є лише в PostgreSQL");
+    }
+
+    @Override
     public List<Movie> findDiscounted() {
         throw new UnsupportedOperationException("view movies_discounted є лише в PostgreSQL");
     }

@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-directors
+      author: moviestore
+      changes:
+        - createTable:
+            tableName: directors
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+        - sql:
+            sql: "INSERT INTO directors (name) SELECT DISTINCT director FROM movies WHERE director IS NOT NULL ORDER BY director"
+
+        - addColumn:
+            tableName: movies
+            columns:
+              - column:
+                  name: director_id
+                  type: bigint
+
+        - sql:
+            sql: "UPDATE movies m SET director_id = d.id FROM directors d WHERE d.name = m.director"
+
+        - addForeignKeyConstraint:
+            constraintName: fk_movies_director
+            baseTableName: movies
+            baseColumnNames: director_id
+            referencedTableName: directors
+            referencedColumnNames: id
+
+        - dropView:
+            viewName: movies_discounted
+
+        - dropColumn:
+            tableName: movies
+            columnName: director
+
+        - createView:
+            viewName: movies_discounted
+            selectQuery: "SELECT * FROM movies WHERE price < 150"

@@ -2,6 +2,7 @@ package com.ua.moviestore.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ua.moviestore.AbstractIntegrationTest;
+import com.ua.moviestore.domain.Director;
 import com.ua.moviestore.domain.Movie;
 import com.ua.moviestore.repository.MovieRepository;
 import com.ua.moviestore.web.dto.MovieRequest;
@@ -41,7 +42,7 @@ class MovieApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     private Movie givenMovie(String title, String genre, String price) {
-        return repository.save(new Movie(null, title, "Режисер", new BigDecimal(price),
+        return repository.save(new Movie(null, title, new Director("Режисер"), new BigDecimal(price),
                 2000, null, null, genre));
     }
 
@@ -172,5 +173,30 @@ class MovieApiIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/movies/count").param("genre", "Драма"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").value(2));
+    }
+
+    @Test
+    void update_withNewDirector_createsDirector() throws Exception {
+        Movie movie = givenMovie("Дюна", "Фантастика", "210.00");
+        MovieRequest request = new MovieRequest("Дюна", "Дені Вільньов", new BigDecimal("210.00"),
+                2021, null, null, "Фантастика");
+
+        mockMvc.perform(put("/api/movies/{id}", movie.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.director").value("Дені Вільньов"));
+    }
+
+    @Test
+    void search_findsByWordInDescription() throws Exception {
+        repository.save(new Movie(null, "Земля", null, new BigDecimal("120.00"), 1930,
+                null, "Німий фільм про українське село", "Драма"));
+        givenMovie("Інший", "Драма", "100.00");
+
+        mockMvc.perform(get("/api/movies/search").param("q", "фільм село"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Земля"));
     }
 }

@@ -42,6 +42,14 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
+    public List<MovieCardDto> search(String q) {
+        if (q == null || q.isBlank()) {
+            return List.of();
+        }
+        return repository.searchFullText(q).stream().map(mapper::toCard).toList();
+    }
+
+    @Override
     public MovieDetailDto findById(Long id) {
         return mapper.toDetail(getOrThrow(id));
     }

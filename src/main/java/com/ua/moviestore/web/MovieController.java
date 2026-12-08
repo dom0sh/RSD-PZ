@@ -7,6 +7,7 @@ import com.ua.moviestore.web.dto.MovieRequest;
 import com.ua.moviestore.web.dto.PageDto;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,8 +38,14 @@ public class MovieController {
     }
 
     @GetMapping("/page")
-    public PageDto<MovieCardDto> page(@RequestParam(required = false) String genre, Pageable pageable) {
+    public PageDto<MovieCardDto> page(@RequestParam(required = false) String genre,
+                                     @PageableDefault(sort = "id") Pageable pageable) {
         return movieService.findPage(genre, pageable);
+    }
+
+    @GetMapping("/search")
+    public List<MovieCardDto> search(@RequestParam String q) {
+        return movieService.search(q);
     }
 
     @GetMapping("/discounted")

@@ -12,6 +12,8 @@ public interface MovieRepository {
 
     Page<Movie> findPage(String genre, Pageable pageable);
 
+    List<Movie> searchFullText(String q);
+
     Optional<Movie> findById(Long id);
 
     Movie save(Movie movie);
