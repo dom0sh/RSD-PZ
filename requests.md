@@ -1,4 +1,4 @@
-# Приклади запитів — Заняття 1/3 (CRUD фільмів)
+# Приклади запитів — Заняття 1/3–1/5 (CRUD фільмів + обробка помилок)
 
 Запуск: `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081`
 (порт 8080 зайнятий, тому 8081). Дані в пам'яті, сидер додає 5 фільмів при старті.
@@ -58,7 +58,11 @@ curl http://localhost:8081/api/movies/1
 curl -i http://localhost:8081/api/movies/999
 ```
 
-Очікувано: `HTTP/1.1 404`.
+`HTTP/1.1 404`, тіло формує `GlobalExceptionHandler`:
+
+```json
+{ "status": 404, "error": "Not Found", "message": "Фільм з id=999 не знайдено", "details": [] }
+```
 
 ## 5. Створити фільм → 201
 
@@ -90,7 +94,11 @@ curl -i -X PUT http://localhost:8081/api/movies/999 \
   -d '{ "title": "X", "price": 1 }'
 ```
 
-Очікувано: `HTTP/1.1 404`.
+`HTTP/1.1 404`:
+
+```json
+{ "status": 404, "error": "Not Found", "message": "Фільм з id=999 не знайдено", "details": [] }
+```
 
 ## 7. Видалити фільм → 204 / 404
 
@@ -98,7 +106,11 @@ curl -i -X PUT http://localhost:8081/api/movies/999 \
 curl -i -X DELETE http://localhost:8081/api/movies/2
 ```
 
-Очікувано: `HTTP/1.1 204`. Повторний запит → `HTTP/1.1 404`.
+Очікувано: `HTTP/1.1 204`. Повторний запит → `HTTP/1.1 404`:
+
+```json
+{ "status": 404, "error": "Not Found", "message": "Фільм з id=999 не знайдено", "details": [] }
+```
 
 ## 8. Порушення валідації → 400
 
@@ -109,5 +121,10 @@ curl -i -X POST http://localhost:8081/api/movies \
 ```
 
 ```json
-{ "timestamp": "2026-12-02T10:33:50.539+00:00", "status": 400, "error": "Bad Request", "path": "/api/movies" }
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Помилка валідації вхідних даних",
+  "details": ["price: має бути більше 0", "title: не може бути пустим"]
+}
 ```
